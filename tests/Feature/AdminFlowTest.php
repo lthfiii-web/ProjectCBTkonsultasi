@@ -29,12 +29,12 @@ class AdminFlowTest extends TestCase
         // 2. Admin bisa melihat daftar pengguna
         $response = $this->actingAs($admin)->get('/admin/pengguna');
         $response->assertStatus(200);
-        $response->assertSee('Daftar Semua Akun');
+        $response->assertSee('Daftar akun');
 
         // 3. Admin bisa melihat monitoring konsultasi
         $response = $this->actingAs($admin)->get('/admin/konsultasi');
         $response->assertStatus(200);
-        $response->assertSee('Seluruh Konsultasi Sekolah');
+        $response->assertSee('Semua konsultasi');
 
         // 4. Siswa dilarang masuk ke panel admin
         if ($student) {

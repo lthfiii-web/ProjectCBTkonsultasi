@@ -14,17 +14,17 @@
 @section('content')
     <header class="topbar">
         <div>
-            <h1>Data pengguna</h1>
+            <h1>Data Pengguna</h1>
             <p class="topbar-subtitle">Kelola akun siswa, guru, dan admin yang terdaftar.</p>
         </div>
         <div class="admin-profile">
-            <span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="profile-name">{{ auth()->user()->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
     @if ($errors->any())
@@ -35,18 +35,12 @@
         <div class="section-heading">
             <div>
                 <h2>Daftar akun</h2>
-                <p class="section-subtitle">{{ $users->count() }} akun terdaftar</p>
+                <p>{{ $users->count() }} akun terdaftar</p>
             </div>
         </div>
 
         <form method="GET" action="{{ route('admin.users.index') }}" class="filter-bar">
-            <input
-                type="text"
-                name="search"
-                class="filter-search"
-                placeholder="Cari nama atau email pengguna..."
-                value="{{ $currentSearch }}"
-            >
+            <input type="text" name="search" class="filter-search" placeholder="Cari nama atau email pengguna..." value="{{ $currentSearch }}">
             <select name="role" class="filter-select">
                 <option value="">Semua Peran</option>
                 <option value="siswa" @selected($currentRole === 'siswa')>Siswa</option>
@@ -74,18 +68,9 @@
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td>
-                                <div class="table-user">
-                                    <span class="table-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                                    <span><strong>{{ $user->name }}</strong></span>
-                                </div>
-                            </td>
+                            <td><strong>{{ $user->name }}</strong></td>
                             <td>{{ $user->email }}</td>
-                            <td>
-                                <span class="role-badge role-{{ $user->role }}">
-                                    {{ ucfirst($user->role) }}
-                                </span>
-                            </td>
+                            <td><span class="role-badge role-{{ $user->role }}">{{ ucfirst($user->role) }}</span></td>
                             <td>
                                 @if ($user->role === 'siswa')
                                     Kelas {{ $user->kelas ?? '-' }}
@@ -98,21 +83,19 @@
                             <td>{{ $user->created_at ? $user->created_at->format('d M Y') : '-' }}</td>
                             <td>
                                 @if ($user->id !== auth()->id())
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->name }}?');" class="form-inline">
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->name }}?');" class="inline-form">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-action btn-danger">
-                                            Hapus
-                                        </button>
+                                        <button type="submit" class="btn-action btn-danger">Hapus</button>
                                     </form>
                                 @else
-                                    <div class="cell-note">(Akun Anda)</div>
+                                    <span class="cell-note">(Akun Anda)</span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td class="empty-state" colspan="6">Tidak ada pengguna yang sesuai.</td>
+                            <td class="student-empty-state" colspan="6">Tidak ada pengguna yang sesuai.</td>
                         </tr>
                     @endforelse
                 </tbody>

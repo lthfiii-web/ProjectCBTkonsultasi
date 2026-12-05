@@ -16,85 +16,66 @@
         $user = auth()->user();
     @endphp
 
-    <header class="dashboard-hero" aria-labelledby="dashboard-title">
-        <div class="dashboard-hero-main">
-            <p class="dashboard-kicker">Dashboard Admin</p>
-            <h1 id="dashboard-title">Ringkasan Sekolah</h1>
-            <p class="dashboard-hero-text">
-                Pantau akun pengguna dan aktivitas konsultasi dalam satu tempat. Data di bawah ini diperbarui dari catatan sistem.
-            </p>
-            <div class="dashboard-hero-actions">
-                <a class="student-create-button" href="{{ route('admin.users.index') }}">
-                    <span class="button-icon" aria-hidden="true"><x-icon name="users" /></span>
-                    Kelola Pengguna
-                </a>
-                <a class="dashboard-secondary-action" href="{{ route('admin.consultations.index') }}">Lihat konsultasi</a>
-            </div>
+    <header class="topbar">
+        <div>
+            <h1>Dashboard Admin</h1>
+            <p class="topbar-subtitle">Ringkasan pengguna dan aktivitas konsultasi di sekolah Anda.</p>
         </div>
-        <div class="dashboard-hero-panel">
-            <div class="hero-profile">
-                <span class="profile-avatar hero-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                <div>
-                    <p class="hero-profile-name">{{ $user->name }}</p>
-                    <p class="hero-profile-meta">Administrator · {{ now()->translatedFormat('d M Y') }}</p>
-                </div>
-            </div>
-            <dl class="hero-snapshot">
-                <div class="hero-snapshot-item">
-                    <dt>Total akun</dt>
-                    <dd>{{ number_format($totalUsers) }}</dd>
-                </div>
-                <div class="hero-snapshot-item">
-                    <dt>Konsultasi</dt>
-                    <dd>{{ number_format($totalConsultations) }}</dd>
-                </div>
-            </dl>
+        <div class="admin-profile">
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+            <span class="profile-name">{{ $user->name }}</span>
         </div>
     </header>
 
+    <section class="dashboard-hero" aria-label="Aksi cepat admin">
+        <div>
+            <h2>Kelola sistem konsultasi</h2>
+            <p>Pantau akun, periksa konsultasi, dan pastikan alur bimbingan berjalan lancar.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="hero-cta" href="{{ route('admin.users.index') }}">Kelola Pengguna</a>
+            <a class="btn-action-secondary" href="{{ route('admin.consultations.index') }}">Lihat Konsultasi</a>
+        </div>
+    </section>
+
     <section class="dashboard-stats" aria-label="Ringkasan data">
-        <article class="dashboard-stat-card is-total">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Total akun</p>
+        <article class="dashboard-stat-card stat-total">
+            <div class="stat-card-head">
+                <p class="stat-label">Total Akun</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="users" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($totalUsers) }}</p>
-            <p class="dashboard-stat-note">Seluruh akun yang terdaftar di sistem.</p>
+            <p class="stat-value">{{ number_format($totalUsers) }}</p>
         </article>
-        <article class="dashboard-stat-card is-processing">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Siswa</p>
+        <article class="dashboard-stat-card stat-process">
+            <div class="stat-card-head">
+                <p class="stat-label">Siswa</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="graduation" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($studentCount) }}</p>
-            <p class="dashboard-stat-note">Akun siswa yang dapat mengajukan konsultasi.</p>
+            <p class="stat-value">{{ number_format($studentCount) }}</p>
         </article>
-        <article class="dashboard-stat-card is-waiting">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Guru</p>
+        <article class="dashboard-stat-card stat-waiting">
+            <div class="stat-card-head">
+                <p class="stat-label">Guru</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="book" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($teacherCount) }}</p>
-            <p class="dashboard-stat-note">Guru yang menangani konsultasi siswa.</p>
+            <p class="stat-value">{{ number_format($teacherCount) }}</p>
         </article>
-        <article class="dashboard-stat-card is-done">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Konsultasi</p>
+        <article class="dashboard-stat-card stat-done">
+            <div class="stat-card-head">
+                <p class="stat-label">Konsultasi</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="list" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($totalConsultations) }}</p>
-            <p class="dashboard-stat-note">Total permintaan konsultasi yang tercatat.</p>
+            <p class="stat-value">{{ number_format($totalConsultations) }}</p>
         </article>
     </section>
 
-    <section class="users-section dashboard-recent">
+    <section class="users-section" aria-labelledby="recent-users-title">
         <div class="section-heading">
             <div>
-                <p class="dashboard-section-kicker">Pengguna terbaru</p>
-                <h2>Pendaftaran Terbaru</h2>
-                <p class="section-subtitle">Akun yang baru dibuat dalam sistem.</p>
+                <h2 id="recent-users-title">Pendaftaran Terbaru</h2>
+                <p>Akun yang baru dibuat dalam sistem.</p>
             </div>
-            <a class="btn-action" href="{{ route('admin.users.index') }}">Lihat semua</a>
+            <a class="section-link" href="{{ route('admin.users.index') }}">Lihat semua pengguna</a>
         </div>
 
         <div class="table-scroll">
@@ -110,19 +91,14 @@
                 <tbody>
                     @forelse ($latestUsers as $latestUser)
                         <tr>
-                            <td>
-                                <div class="table-user">
-                                    <span class="table-avatar">{{ strtoupper(substr($latestUser->name, 0, 1)) }}</span>
-                                    <span>{{ $latestUser->name }}</span>
-                                </div>
-                            </td>
+                            <td><strong>{{ $latestUser->name }}</strong></td>
                             <td>{{ $latestUser->email }}</td>
                             <td><span class="role-badge role-{{ $latestUser->role }}">{{ ucfirst($latestUser->role) }}</span></td>
                             <td>{{ $latestUser->created_at ? $latestUser->created_at->format('d M Y') : '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td class="empty-state" colspan="4">Belum ada akun terdaftar.</td>
+                            <td class="student-empty-state" colspan="4">Belum ada akun terdaftar.</td>
                         </tr>
                     @endforelse
                 </tbody>

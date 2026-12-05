@@ -45,6 +45,9 @@ class ConsultationFlowTest extends TestCase
             'topic' => 'Turunan Fungsi Trigonometri',
             'description' => 'Bagaimana cara menyelesaikan turunan dengan aturan rantai?',
             'tanggal' => date('Y-m-d', strtotime('+2 days')),
+            'tipe' => 'ketemu',
+            'waktu' => '09:00',
+            'tempat' => 'Ruang BK',
         ]);
         $response->assertRedirect('/siswa/dashboard');
 
@@ -54,6 +57,7 @@ class ConsultationFlowTest extends TestCase
             ->first();
         $this->assertNotNull($consultation);
         $this->assertEquals('menunggu', $consultation->status);
+        $this->assertEquals('ketemu', $consultation->tipe);
 
         // 4. Siswa membuka riwayat konsultasi
         $response = $this->actingAs($student)->get('/siswa/konsultasi');
@@ -80,7 +84,7 @@ class ConsultationFlowTest extends TestCase
         // 8. Guru membuka detail konsultasi dan memproses (status diproses + beri catatan)
         $response = $this->actingAs($teacher)->get("/guru/konsultasi/{$consultation->id}");
         $response->assertStatus(200);
-        $response->assertSee('Materi / Pertanyaan dari Siswa');
+        $response->assertSee('Pertanyaan dari Siswa');
 
         $response = $this->actingAs($teacher)->post("/guru/konsultasi/{$consultation->id}", [
             'status' => 'diproses',
@@ -130,5 +134,32 @@ class ConsultationFlowTest extends TestCase
 
         $response = $this->actingAs($teacher)->get('/siswa/konsultasi/create');
         $response->assertStatus(403);
+    }
+
+    public function test_consultation_subject_follows_selected_teacher(): void
+    {
+        $teacher = User::where('role', 'guru')->whereNotNull('subject')->firstOrFail();
+        $student = User::where('role', 'siswa')->firstOrFail();
+
+        $response = $this->actingAs($student)->post('/siswa/konsultasi', [
+            'teacher_id' => $teacher->id,
+            'subject' => 'Mapel Tidak Sesuai',
+            'topic' => 'Cek Penyesuaian Guru',
+            'description' => 'Menguji subject mengikuti guru.',
+            'tipe' => 'materi',
+        ]);
+
+        $response->assertRedirect('/siswa/dashboard');
+
+        $consultation = Consultation::where('student_id', $student->id)
+            ->where('topic', 'Cek Penyesuaian Guru')
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($consultation);
+        $this->assertSame($teacher->subject, $consultation->subject);
+        $this->assertSame($teacher->id, $consultation->teacher_id);
+
+        $consultation->delete();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -39,6 +40,7 @@ class TeacherConsultationController extends Controller
     }
 
     public function list(Request $request): View
+    // Fungsi ini menampilkan daftar konsultasi yang ditangani guru yang sedang login.
     {
         $teacher = $request->user();
         if ($teacher->role !== 'guru') {
@@ -73,6 +75,7 @@ class TeacherConsultationController extends Controller
     }
 
     public function show(Request $request, $id): View
+    // Guru membuka konsultasi untuk melihat isinya dan chat dengan siswa.
     {
         $teacher = $request->user();
         if ($teacher->role !== 'guru') {
@@ -80,6 +83,7 @@ class TeacherConsultationController extends Controller
         }
 
         $consultation = $teacher->taughtConsultations()
+        // semua konsultasi yang ditangani guru yang sedang login.
             ->with([
                 'student',
                 'rating',
@@ -93,6 +97,8 @@ class TeacherConsultationController extends Controller
         return view('guru.consultations.show', [
             'consultation' => $consultation,
         ]);
+        // variabel yang menampung query relasi messages
+
     }
 
     public function storeMaterial(Request $request, $id): RedirectResponse
@@ -113,12 +119,16 @@ class TeacherConsultationController extends Controller
         // Simpan file ke storage/app/public/consultation-materials.
         $path = $request->file('file')->store('consultation-materials', 'public');
 
-        $consultation->materials()->create([
-            'teacher_id' => $teacher->id,
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'file_path' => $path,
-        ]);
+        // Simpan data materi ke database.
+        DB::transaction(function () use ($consultation, $teacher, $validated, $path) {
+            // memastikan proses database berjalan dengan aman. Kalau proses di dalamnya gagal, perubahan database akan dibatalkan secara otomatis.
+            $consultation->materials()->create([
+                'teacher_id' => $teacher->id,
+                'title' => $validated['title'],
+                'description' => $validated['description'] ?? null,
+                'file_path' => $path,
+            ]);
+        });
 
         return back()->with('status', 'Materi konsultasi berhasil diunggah.');
     }
@@ -133,29 +143,65 @@ class TeacherConsultationController extends Controller
         $consultation = $teacher->taughtConsultations()->findOrFail($id);
         $material = $consultation->materials()->findOrFail($materialId);
 
-        Storage::disk('public')->delete($material->file_path);
-        $material->delete();
+        $filePath = $material->file_path;
+
+        // Hapus data di database dulu.
+        DB::transaction(function () use ($material) {
+            $material->delete();
+        });
+
+        // Kalau database sudah berhasil dihapus, hapus file-nya.
+        Storage::disk('public')->delete($filePath);
 
         return back()->with('status', 'Materi konsultasi berhasil dihapus.');
     }
 
     public function update(Request $request, $id): RedirectResponse
     {
-        $teacher = $request->user();
-        if ($teacher->role !== 'guru') {
+        $guru = $request->user();
+
+        if ($guru->role !== 'guru') {
             abort(403);
         }
 
-        $consultation = $teacher->taughtConsultations()->findOrFail($id);
-
-        $validated = $request->validate([
-            'status' => ['required', 'in:menunggu,diproses,selesai'],
-            'catatan' => ['nullable', 'string', 'max:5000'],
+        // Cek isi form sebelum disimpan.
+        $request->validate([
+            'status' => 'required|in:menunggu,diproses,selesai',
+            'catatan' => 'nullable|string|max:5000',
+            // validasi materi
+            'title' => 'nullable|required_with:file|string|max:150',
+            'description' => 'nullable|string|max:2000',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
-        $consultation->update($validated);
+        $konsultasi = $guru->taughtConsultations()->findOrFail($id);
 
-        return back()->with('status', 'Perubahan konsultasi berhasil disimpan.');
+        // Simpan jawaban dan status.
+        DB::transaction(function () use ($konsultasi, $request) {
+            $konsultasi->update([
+                'catatan' => $request->catatan,
+                'status' => $request->status,
+            ]);
+        });
+
+        // Kalau guru ikut upload materi, simpan materinya juga.
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $lokasiFile = $file->store('consultation-materials', 'public');
+
+            DB::transaction(function () use ($konsultasi, $guru, $request, $lokasiFile) {
+                $konsultasi->materials()->create([
+                    'teacher_id' => $guru->id,
+                    'title' => $request->title,
+                    'description' => $request->description,
+                    'file_path' => $lokasiFile,
+
+                ]);
+            });
+            // erfungsi untuk menyimpan data materi konsultasi ke databas
+        }
+
+        return back()->with('status', 'Perubahan berhasil disimpan.');
     }
 
     // Kirim pesan chat konsultasi.

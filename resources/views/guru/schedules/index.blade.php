@@ -14,17 +14,17 @@
 @section('content')
     <header class="topbar">
         <div>
-            <h1>Jadwal aktif</h1>
-            <p class="topbar-subtitle">Atur hari dan jam kamu bisa menerima konsultasi.</p>
+            <h1>Jadwal Aktif</h1>
+            <p class="topbar-subtitle">Atur hari dan jam Anda bisa menerima konsultasi.</p>
         </div>
         <div class="admin-profile">
-            <span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="profile-name">{{ auth()->user()->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
     @if ($errors->any())
@@ -36,9 +36,9 @@
     @endif
 
     <div class="detail-grid">
-        <div class="detail-panel">
+        <section class="detail-panel">
             <h3>Tambah Jadwal</h3>
-            <p class="form-hint">Pilih hari dan jam aktif kamu.</p>
+            <p class="form-hint">Pilih hari dan jam aktif Anda.</p>
 
             <form method="POST" action="{{ route('guru.schedules.store') }}">
                 @csrf
@@ -67,15 +67,13 @@
                     <button type="submit">Simpan Jadwal</button>
                 </div>
             </form>
-        </div>
+        </section>
 
-        <div class="detail-panel">
+        <section class="detail-panel">
             <h3>Daftar Jadwal</h3>
 
             @if ($schedules->isEmpty())
-                <div class="note-box note-box--empty">
-                    Belum ada jadwal. Tambahkan jadwal aktif kamu.
-                </div>
+                <div class="note-box note-box--empty">Belum ada jadwal. Tambahkan jadwal aktif Anda.</div>
             @else
                 <div class="table-scroll">
                     <table>
@@ -101,15 +99,12 @@
                                     </td>
                                     <td>
                                         <div class="material-actions">
-                                            <form method="POST" action="{{ route('guru.schedules.toggle', $schedule->id) }}" class="form-inline">
+                                            <form method="POST" action="{{ route('guru.schedules.toggle', $schedule->id) }}" class="inline-form">
                                                 @csrf
                                                 @method('PATCH')
-                                                <button type="submit" class="btn-action">
-                                                    {{ $schedule->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                                </button>
+                                                <button type="submit" class="btn-action btn-action-secondary">{{ $schedule->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                             </form>
-
-                                            <form method="POST" action="{{ route('guru.schedules.destroy', $schedule->id) }}" class="form-inline" onsubmit="return confirm('Hapus jadwal ini?');">
+                                            <form method="POST" action="{{ route('guru.schedules.destroy', $schedule->id) }}" class="inline-form" onsubmit="return confirm('Hapus jadwal ini?');">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-action btn-danger">Hapus</button>
@@ -122,6 +117,6 @@
                     </table>
                 </div>
             @endif
-        </div>
+        </section>
     </div>
 @endsection

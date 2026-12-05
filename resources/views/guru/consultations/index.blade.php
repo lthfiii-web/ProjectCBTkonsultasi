@@ -14,35 +14,29 @@
 @section('content')
     <header class="topbar">
         <div>
-            <h1>Data konsultasi</h1>
+            <h1>Data Konsultasi</h1>
             <p class="topbar-subtitle">Lihat dan tindak lanjuti konsultasi yang diajukan siswa.</p>
         </div>
         <div class="admin-profile">
-            <span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="profile-name">{{ auth()->user()->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
-    <section class="users-section student-consultations">
+    <section class="users-section">
         <div class="section-heading">
             <div>
                 <h2>Semua Konsultasi Masuk</h2>
-                <p class="student-section-subtitle">Daftar pertanyaan dan permohonan konsultasi yang diajukan siswa</p>
+                <p>Daftar permohonan konsultasi yang ditujukan kepada Anda.</p>
             </div>
         </div>
 
         <form method="GET" action="{{ route('guru.consultations.index') }}" class="filter-bar">
-            <input
-                type="text"
-                name="search"
-                class="filter-search"
-                placeholder="Cari nama siswa, topik, mapel..."
-                value="{{ $currentSearch }}"
-            >
+            <input type="text" name="search" class="filter-search" placeholder="Cari nama siswa, topik, mapel..." value="{{ $currentSearch }}">
             <select name="status" class="filter-select">
                 <option value="">Semua Status</option>
                 <option value="menunggu" @selected($currentStatus === 'menunggu')>Menunggu</option>
@@ -63,6 +57,7 @@
                         <th>Kelas</th>
                         <th>Mata Pelajaran</th>
                         <th>Topik</th>
+                        <th>Jenis</th>
                         <th>Tanggal</th>
                         <th>Status</th>
                         <th>Aksi</th>
@@ -75,24 +70,16 @@
                             <td>{{ $consultation->student->kelas ?? '-' }}</td>
                             <td>{{ $consultation->subject }}</td>
                             <td>{{ $consultation->topic }}</td>
+                            <td>{{ $consultation->tipe === 'materi' ? 'Materi' : 'Ketemu' }}</td>
                             <td>{{ $consultation->tanggal ? $consultation->tanggal->format('d M Y') : $consultation->created_at->format('d M Y') }}</td>
+                            <td><span class="student-status-badge status-{{ $consultation->status }}">{{ ucfirst($consultation->status) }}</span></td>
                             <td>
-                                <span class="student-status-badge status-{{ $consultation->status }}">
-                                    {{ ucfirst($consultation->status) }}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="{{ route('guru.consultations.show', $consultation->id) }}" class="btn-action btn-action-primary">
-                                    Detail & Respon
-                                </a>
+                                <a href="{{ route('guru.consultations.show', $consultation->id) }}" class="btn-action btn-action-primary">Detail &amp; Respon</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td class="student-empty-state" colspan="7">
-                                <span class="student-empty-icon"><x-icon name="inbox" /></span>
-                                Tidak ada konsultasi yang sesuai dengan pencarian.
-                            </td>
+                            <td class="student-empty-state" colspan="8">Tidak ada konsultasi yang sesuai dengan pencarian.</td>
                         </tr>
                     @endforelse
                 </tbody>

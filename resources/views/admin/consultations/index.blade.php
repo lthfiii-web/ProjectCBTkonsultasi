@@ -14,33 +14,30 @@
 @section('content')
     <header class="topbar">
         <div>
-            <h1>Semua konsultasi</h1>
+            <h1>Semua Konsultasi</h1>
             <p class="topbar-subtitle">Pantau seluruh pengajuan konsultasi antara siswa dan guru.</p>
         </div>
         <div class="admin-profile">
-            <span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="profile-name">{{ auth()->user()->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
     <section class="users-section">
         <div class="section-heading">
             <div>
-                <h2>Daftar konsultasi</h2>
-                <a href="{{ route('admin.consultations.export.pdf') }}">
-                    Download PDF
-                </a>
-                <p class="section-subtitle">{{ $consultations->count() }} konsultasi tercatat</p>
+                <h2>Semua konsultasi</h2>
+                <p>{{ $consultations->count() }} konsultasi tercatat</p>
             </div>
+            <a href="{{ route('admin.consultations.export.pdf') }}" class="btn-action btn-action-secondary">Download PDF</a>
         </div>
 
         <form method="GET" action="{{ route('admin.consultations.index') }}" class="filter-bar">
-            <input type="text" name="search" class="filter-search" placeholder="Cari siswa, guru, topik, atau mapel..."
-                value="{{ $currentSearch }}">
+            <input type="text" name="search" class="filter-search" placeholder="Cari siswa, guru, topik, atau mapel..." value="{{ $currentSearch }}">
             <select name="status" class="filter-select">
                 <option value="">Semua Status</option>
                 <option value="menunggu" @selected($currentStatus === 'menunggu')>Menunggu</option>
@@ -61,6 +58,7 @@
                         <th>Guru</th>
                         <th>Mata Pelajaran</th>
                         <th>Topik</th>
+                        <th>Jenis</th>
                         <th>Tanggal</th>
                         <th>Status</th>
                         <th>Aksi</th>
@@ -76,28 +74,20 @@
                             <td>{{ $consultation->teacher ? $consultation->teacher->name : 'Belum dipilih' }}</td>
                             <td>{{ $consultation->subject }}</td>
                             <td>{{ $consultation->topic }}</td>
-                            <td>{{ $consultation->tanggal ? $consultation->tanggal->format('d M Y') : $consultation->created_at->format('d M Y') }}
-                            </td>
+                            <td>{{ $consultation->tipe === 'materi' ? 'Materi' : 'Ketemu' }}</td>
+                            <td>{{ $consultation->tanggal ? $consultation->tanggal->format('d M Y') : $consultation->created_at->format('d M Y') }}</td>
+                            <td><span class="student-status-badge status-{{ $consultation->status }}">{{ ucfirst($consultation->status) }}</span></td>
                             <td>
-                                <span class="student-status-badge status-{{ $consultation->status }}">
-                                    {{ ucfirst($consultation->status) }}
-                                </span>
-                            </td>
-                            <td>
-                                <form method="POST" action="{{ route('admin.consultations.destroy', $consultation->id) }}"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus data konsultasi ini?');"
-                                    class="form-inline">
+                                <form method="POST" action="{{ route('admin.consultations.destroy', $consultation->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data konsultasi ini?');" class="inline-form">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-action btn-danger">
-                                        Hapus
-                                    </button>
+                                    <button type="submit" class="btn-action btn-danger">Hapus</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td class="empty-state" colspan="7">Tidak ada data konsultasi yang sesuai.</td>
+                            <td class="student-empty-state" colspan="8">Tidak ada data konsultasi yang sesuai.</td>
                         </tr>
                     @endforelse
                 </tbody>

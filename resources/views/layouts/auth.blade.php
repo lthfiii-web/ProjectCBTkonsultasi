@@ -9,11 +9,11 @@
 </head>
 <body class="@yield('body-class')">
 <div class="login-page">
-    <section class="login-left">
+    <section class="login-left" aria-label="Informasi aplikasi">
         @yield('left-panel')
     </section>
 
-    <section class="login-right">
+    <section class="login-right" aria-label="Form autentikasi">
         @yield('right-panel')
     </section>
 </div>

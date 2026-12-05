@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -56,7 +57,16 @@ class StudentConsultationController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'subject']);
 
-        return view('siswa.consultations.create', ['teachers' => $teachers]);
+        $subjects = $teachers->pluck('subject')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('siswa.consultations.create', [
+            'teachers' => $teachers,
+            'subjects' => $subjects,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -74,11 +84,33 @@ class StudentConsultationController extends Controller
                 'integer',
                 Rule::exists('users', 'id')->where('role', 'guru'),
             ],
-            'tanggal' => ['nullable', 'date'],
-            'subject' => ['required', 'string', 'max:100'],
+            'tanggal' => ['nullable', 'date', 'required_if:tipe,ketemu'],
+            'tipe' => ['required', 'in:materi,ketemu'],
+            'waktu' => ['nullable', 'date_format:H:i', 'required_if:tipe,ketemu'],
+            'tempat' => ['nullable', 'string', 'max:150', 'required_if:tipe,ketemu'],
+            'subject' => ['nullable', 'string', 'max:100', 'required_without:teacher_id'],
             'topic' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:5000'],
         ]);
+
+        if ($validated['tipe'] !== 'ketemu') {
+            $validated['waktu'] = null;
+            $validated['tempat'] = null;
+        }
+
+        if (! empty($validated['teacher_id'])) {
+            $teacher = User::query()
+                ->where('role', 'guru')
+                ->findOrFail($validated['teacher_id']);
+
+            $validated['subject'] = $teacher->subject ?: ($validated['subject'] ?? '');
+        }
+
+        if (blank($validated['subject'] ?? null)) {
+            return back()
+                ->withInput()
+                ->withErrors(['subject' => 'Mata pelajaran wajib diisi.']);
+        }
 
         $student->consultations()->create($validated);
 
@@ -88,6 +120,7 @@ class StudentConsultationController extends Controller
     }
 
     public function riwayat(Request $request): View
+    // buat ngirim konsultasi
     {
         $student = $request->user();
 
@@ -112,6 +145,7 @@ class StudentConsultationController extends Controller
                     });
             });
         }
+        // menampilkan daftar riwayat konsultasi milik siswa yang sedang login
 
         $consultations = $query->latest()->get();
 
@@ -123,6 +157,7 @@ class StudentConsultationController extends Controller
     }
 
     public function show(Request $request, $id): View
+    // melihat konsultasi sendiri.
     {
         $student = $request->user();
 
@@ -169,11 +204,15 @@ class StudentConsultationController extends Controller
             'review' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $consultation->rating()->create([
-            'student_id' => $student->id,
-            'rating' => $validated['rating'],
-            'review' => $validated['review'] ?? null,
-        ]);
+        // Simpan rating ke database.
+        DB::transaction(function () use ($consultation, $student, $validated) {
+            // menyimpan rating dan ulasan siswa terhadap konsultasi ke database.
+            $consultation->rating()->create([
+                'student_id' => $student->id,
+                'rating' => $validated['rating'],
+                'review' => $validated['review'] ?? null,
+            ]);
+        });
 
         return back()->with('status', 'Terima kasih, rating kamu berhasil disimpan.');
     }

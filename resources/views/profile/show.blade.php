@@ -29,21 +29,24 @@
     <header class="topbar">
         <div>
             <h1>Profil Saya</h1>
-            <p class="topbar-subtitle">Lihat dan perbarui informasi akun kamu.</p>
+            <p class="topbar-subtitle">Lihat dan perbarui informasi akun Anda.</p>
         </div>
         <div class="admin-profile">
-            <span class="profile-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
             <span class="profile-name">{{ $user->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
     <section class="student-profile">
         <div class="section-heading">
-            <h2>Informasi Akun</h2>
+            <div>
+                <h2>Informasi Akun</h2>
+                <p>Data dasar akun yang terdaftar di sistem.</p>
+            </div>
         </div>
 
         <dl class="student-profile-grid">
@@ -75,13 +78,15 @@
     </section>
 
     <section class="users-section student-form-panel">
-        <h2>Edit Profil</h2>
-        <p>Perbarui data akun kamu. Kosongkan password jika tidak ingin mengganti.</p>
+        <div class="section-heading">
+            <div>
+                <h2>Edit Profil</h2>
+                <p>Perbarui data akun Anda. Kosongkan password jika tidak ingin mengganti.</p>
+            </div>
+        </div>
 
         @if ($errors->any())
-            <div class="student-form-error" role="alert">
-                Periksa kembali isian yang ditandai.
-            </div>
+            <div class="student-form-error" role="alert">Periksa kembali isian yang ditandai.</div>
         @endif
 
         <form method="POST" action="{{ route('profile.update') }}">
@@ -92,17 +97,13 @@
                 <div class="student-form-field">
                     <label for="name">Nama Lengkap</label>
                     <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required>
-                    @error('name')
-                        <span class="student-field-error">{{ $message }}</span>
-                    @enderror
+                    @error('name') <span class="student-field-error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="student-form-field">
                     <label for="email">Email</label>
                     <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required>
-                    @error('email')
-                        <span class="student-field-error">{{ $message }}</span>
-                    @enderror
+                    @error('email') <span class="student-field-error">{{ $message }}</span> @enderror
                 </div>
 
                 @if ($user->role === 'siswa')
@@ -114,9 +115,7 @@
                                 <option value="{{ $class }}" @selected(old('kelas', $user->kelas) === $class)>Kelas {{ $class }}</option>
                             @endforeach
                         </select>
-                        @error('kelas')
-                            <span class="student-field-error">{{ $message }}</span>
-                        @enderror
+                        @error('kelas') <span class="student-field-error">{{ $message }}</span> @enderror
                     </div>
                 @endif
 
@@ -124,18 +123,14 @@
                     <div class="student-form-field">
                         <label for="subject">Mata Pelajaran</label>
                         <input id="subject" name="subject" type="text" value="{{ old('subject', $user->subject) }}" required>
-                        @error('subject')
-                            <span class="student-field-error">{{ $message }}</span>
-                        @enderror
+                        @error('subject') <span class="student-field-error">{{ $message }}</span> @enderror
                     </div>
                 @endif
 
                 <div class="student-form-field">
                     <label for="password">Password Baru</label>
                     <input id="password" name="password" type="password" autocomplete="new-password">
-                    @error('password')
-                        <span class="student-field-error">{{ $message }}</span>
-                    @enderror
+                    @error('password') <span class="student-field-error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="student-form-field">

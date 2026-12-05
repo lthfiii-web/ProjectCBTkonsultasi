@@ -18,88 +18,70 @@
         $activeCount = $waitingCount + $processingCount;
     @endphp
 
-    <header class="dashboard-hero" aria-labelledby="dashboard-title">
-        <div class="dashboard-hero-main">
-            <p class="dashboard-kicker">Dashboard Siswa</p>
-            <h1 id="dashboard-title">Halo, {{ $firstName }}.</h1>
-            <p class="dashboard-hero-text">
-                Pantau konsultasi belajarmu, lihat progresnya, dan lanjutkan diskusi dengan guru saat kamu butuh bantuan.
-            </p>
-            <div class="dashboard-hero-actions">
-                <a class="student-create-button" href="{{ route('siswa.consultations.create') }}">
-                    <span class="button-icon" aria-hidden="true"><x-icon name="plus" /></span>
-                    Buat Konsultasi
-                </a>
-                <a class="dashboard-secondary-action" href="{{ route('siswa.consultations.index') }}">Lihat semua riwayat</a>
-            </div>
+    <header class="topbar">
+        <div>
+            <h1>Halo, {{ $firstName }}.</h1>
+            <p class="topbar-subtitle">Pantau konsultasi belajarmu, lihat progresnya, dan lanjutkan diskusi dengan guru.</p>
         </div>
-        <div class="dashboard-hero-panel">
-            <div class="hero-profile">
-                <span class="profile-avatar hero-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                <div>
-                    <p class="hero-profile-name">{{ $user->name }}</p>
-                    <p class="hero-profile-meta">{{ $user->kelas ? 'Kelas '.$user->kelas : 'Siswa' }}</p>
-                </div>
-            </div>
-            <dl class="hero-snapshot">
-                <div class="hero-snapshot-item">
-                    <dt>Aktif</dt>
-                    <dd>{{ number_format($activeCount) }}</dd>
-                </div>
-                <div class="hero-snapshot-item">
-                    <dt>Selesai</dt>
-                    <dd>{{ number_format($completedCount) }}</dd>
-                </div>
-            </dl>
+        <div class="admin-profile">
+            <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+            <span class="profile-name">{{ $user->name }}</span>
         </div>
     </header>
 
     @if (session('status'))
-        <div class="student-status-message" role="status">{{ session('status') }}</div>
+        <div class="student-form-success" role="status">{{ session('status') }}</div>
     @endif
 
+    <section class="dashboard-hero" aria-label="Aksi cepat siswa">
+        <div>
+            <h2>Butuh bantuan belajar?</h2>
+            <p>Buat konsultasi baru, pilih guru yang sesuai, dan ikuti perkembangannya di sini.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="hero-cta" href="{{ route('siswa.consultations.create') }}">Buat Konsultasi</a>
+            <a class="btn-action-secondary" href="{{ route('siswa.consultations.index') }}">Lihat Riwayat</a>
+        </div>
+    </section>
+
     <section class="dashboard-stats" aria-label="Ringkasan konsultasi">
-        <article class="dashboard-stat-card is-total">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Total konsultasi</p>
+        <article class="dashboard-stat-card stat-total">
+            <div class="stat-card-head">
+                <p class="stat-label">Total</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="list" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($totalConsultations) }}</p>
-            <p class="dashboard-stat-note">Semua pengajuan yang pernah kamu buat.</p>
+            <p class="stat-value">{{ number_format($totalConsultations) }}</p>
         </article>
-        <article class="dashboard-stat-card is-waiting">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Menunggu</p>
+        <article class="dashboard-stat-card stat-waiting">
+            <div class="stat-card-head">
+                <p class="stat-label">Menunggu</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="clock" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($waitingCount) }}</p>
-            <p class="dashboard-stat-note">Menunggu respons atau penjadwalan guru.</p>
+            <p class="stat-value">{{ number_format($waitingCount) }}</p>
         </article>
-        <article class="dashboard-stat-card is-processing">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Diproses</p>
+        <article class="dashboard-stat-card stat-process">
+            <div class="stat-card-head">
+                <p class="stat-label">Diproses</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="refresh" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($processingCount) }}</p>
-            <p class="dashboard-stat-note">Sedang ditangani oleh guru.</p>
+            <p class="stat-value">{{ number_format($processingCount) }}</p>
         </article>
-        <article class="dashboard-stat-card is-done">
-            <div class="dashboard-stat-head">
-                <p class="summary-stat-label">Selesai</p>
+        <article class="dashboard-stat-card stat-done">
+            <div class="stat-card-head">
+                <p class="stat-label">Selesai</p>
                 <span class="stat-icon" aria-hidden="true"><x-icon name="check" /></span>
             </div>
-            <p class="summary-stat-value">{{ number_format($completedCount) }}</p>
-            <p class="dashboard-stat-note">Konsultasi yang sudah tuntas.</p>
+            <p class="stat-value">{{ number_format($completedCount) }}</p>
         </article>
     </section>
 
-    <section class="users-section student-consultations dashboard-recent" aria-labelledby="recent-consultations-title">
+    <section class="users-section" aria-labelledby="recent-consultations-title">
         <div class="section-heading">
             <div>
-                <p class="dashboard-section-kicker">Aktivitas terbaru</p>
                 <h2 id="recent-consultations-title">Konsultasi Terbaru</h2>
-                <p class="student-section-subtitle">5 pengajuan terakhir kamu, termasuk status dan guru yang menangani.</p>
+                <p>5 pengajuan terakhir Anda.</p>
             </div>
+            <a class="section-link" href="{{ route('siswa.consultations.index') }}">Lihat semua riwayat</a>
         </div>
 
         <div class="table-scroll">
@@ -108,6 +90,7 @@
                     <tr>
                         <th>Mata Pelajaran</th>
                         <th>Topik</th>
+                        <th>Jenis</th>
                         <th>Guru</th>
                         <th>Tanggal</th>
                         <th>Status</th>
@@ -119,20 +102,17 @@
                         <tr>
                             <td>{{ $consultation->subject }}</td>
                             <td>{{ $consultation->topic }}</td>
+                            <td>{{ $consultation->tipe === 'materi' ? 'Materi' : 'Ketemu' }}</td>
                             <td>{{ $consultation->teacher ? $consultation->teacher->name : 'Belum dipilih' }}</td>
                             <td>{{ $consultation->tanggal ? $consultation->tanggal->format('d M Y') : $consultation->created_at->format('d M Y') }}</td>
                             <td><span class="student-status-badge status-{{ $consultation->status }}">{{ ucfirst($consultation->status) }}</span></td>
                             <td>
-                                <a href="{{ route('siswa.consultations.show', $consultation->id) }}" class="btn-action">Detail</a>
+                                <a href="{{ route('siswa.consultations.show', $consultation->id) }}" class="btn-action btn-action-secondary">Detail</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td class="student-empty-state" colspan="6">
-                                <span class="student-empty-icon"><x-icon name="inbox" /></span>
-                                <strong>Belum ada konsultasi.</strong>
-                                <span>Mulai dengan membuat konsultasi pertama agar guru bisa membantu.</span>
-                            </td>
+                            <td class="student-empty-state" colspan="7">Belum ada konsultasi. Mulai dengan membuat konsultasi pertama.</td>
                         </tr>
                     @endforelse
                 </tbody>

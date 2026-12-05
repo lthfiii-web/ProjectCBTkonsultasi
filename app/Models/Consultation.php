@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Consultation extends Model
 {
     // Kolom yang boleh diisi saat membuat atau mengubah konsultasi.
-    protected $fillable = ['student_id', 'teacher_id', 'tanggal', 'subject', 'topic', 'description', 'status', 'catatan'];
+    protected $fillable = ['student_id', 'teacher_id', 'tanggal', 'tipe', 'waktu', 'tempat', 'subject', 'topic', 'description', 'status', 'catatan'];
 
     // Siswa yang membuat konsultasi.
     public function student(): BelongsTo
@@ -30,6 +30,7 @@ class Consultation extends Model
         return $this->hasOne(ConsultationRating::class);
     }
 
+    // satu satu
     // Materi yang diunggah guru untuk konsultasi ini.
     public function materials(): HasMany
     {

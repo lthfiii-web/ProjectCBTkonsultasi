@@ -9,14 +9,15 @@
 </head>
 <body class="@yield('body-class', 'admin-dashboard student-dashboard')">
     <div class="admin-shell">
-        <aside class="admin-sidebar">
-            <a class="admin-brand" href="@yield('brand-href')">
-                <span class="brand-mark">K</span>
+        <div class="sidebar-trigger" tabindex="0" aria-label="Buka navigasi" role="button"></div>
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <a class="admin-brand" href="@yield('brand-href')" aria-label="KonsultasiSekolah">
+                <span class="brand-mark" aria-hidden="true">K</span>
                 <span>KonsultasiSekolah</span>
             </a>
 
-            <p class="sidebar-label">Menu utama</p>
-            <nav aria-label="@yield('nav-label', 'Navigasi')">
+            <p class="sidebar-label">Navigasi</p>
+            <nav aria-label="@yield('nav-label', 'Navigasi utama')">
                 @yield('sidebar-nav')
             </nav>
 
@@ -39,6 +40,35 @@
             @yield('content')
         </main>
     </div>
+    <script>
+        (function () {
+            var shell = document.querySelector('.admin-shell');
+            var trigger = document.querySelector('.sidebar-trigger');
+            var sidebar = document.getElementById('admin-sidebar');
+            if (!shell || !trigger || !sidebar) return;
+            var closeTimer;
+            function open() {
+                clearTimeout(closeTimer);
+                shell.classList.add('sidebar-open');
+            }
+            function close() {
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(function () {
+                    shell.classList.remove('sidebar-open');
+                }, 180);
+            }
+            trigger.addEventListener('mouseenter', open);
+            sidebar.addEventListener('mouseenter', open);
+            trigger.addEventListener('mouseleave', close);
+            sidebar.addEventListener('mouseleave', close);
+            trigger.addEventListener('focus', open);
+            trigger.addEventListener('blur', close);
+            sidebar.addEventListener('focusin', open);
+            sidebar.addEventListener('focusout', function (e) {
+                if (!sidebar.contains(e.relatedTarget)) close();
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

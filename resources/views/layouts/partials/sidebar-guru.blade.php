@@ -1,16 +1,16 @@
-<a class="sidebar-link {{ ($active ?? '') === 'dashboard' ? 'active' : '' }}" href="{{ route('guru.dashboard') }}">
-    <span class="nav-symbol"><x-icon name="dashboard" /></span>
-    Dashboard
+<a href="{{ route('guru.dashboard') }}" class="sidebar-link {{ $active === 'dashboard' ? 'active' : '' }}" @if($active === 'dashboard') aria-current="page" @endif>
+    <x-icon name="dashboard" />
+    <span>Dashboard</span>
 </a>
-<a class="sidebar-link {{ ($active ?? '') === 'consultations' ? 'active' : '' }}" href="{{ route('guru.consultations.index') }}">
-    <span class="nav-symbol"><x-icon name="list" /></span>
-    Data Konsultasi
+<a href="{{ route('guru.consultations.index') }}" class="sidebar-link {{ $active === 'consultations' ? 'active' : '' }}" @if($active === 'consultations') aria-current="page" @endif>
+    <x-icon name="list" />
+    <span>Konsultasi</span>
 </a>
-<a class="sidebar-link {{ ($active ?? '') === 'schedules' ? 'active' : '' }}" href="{{ route('guru.schedules.index') }}">
-    <span class="nav-symbol"><x-icon name="calendar" /></span>
-    Jadwal Aktif
+<a href="{{ route('guru.schedules.index') }}" class="sidebar-link {{ $active === 'schedules' ? 'active' : '' }}" @if($active === 'schedules') aria-current="page" @endif>
+    <x-icon name="calendar" />
+    <span>Jadwal</span>
 </a>
-<a class="sidebar-link {{ ($active ?? '') === 'profile' ? 'active' : '' }}" href="{{ route('profile.show') }}">
-    <span class="nav-symbol"><x-icon name="user" /></span>
-    Profil
+<a href="{{ route('profile.show') }}" class="sidebar-link {{ $active === 'profile' ? 'active' : '' }}" @if($active === 'profile') aria-current="page" @endif>
+    <x-icon name="user" />
+    <span>Profil</span>
 </a>

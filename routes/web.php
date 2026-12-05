@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'login']);
 Route::get('/login', [AuthController::class, 'login'])->name('login');
+// ngasih nama route login
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/konsultasi/export/pdf', [AdminController::class, 'exportPdf'])
-    ->name('admin.consultations.export.pdf');
+        ->name('admin.consultations.export.pdf');
     // Siswa
     Route::get('/siswa/dashboard', [StudentConsultationController::class, 'index'])
         ->name('siswa.dashboard');
@@ -70,11 +71,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/konsultasi', [AdminController::class, 'consultations'])
         ->name('admin.consultations.index');
     Route::delete('/admin/konsultasi/{id}', [AdminController::class, 'destroyConsultation'])
+    // hpus
         ->name('admin.consultations.destroy');
 
     // Profil
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    // put buat nyimpen perubahan
 
     Route::post('/logout', function (Request $request) {
         Auth::logout();
@@ -88,3 +91,4 @@ Route::middleware('auth')->group(function () {
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'prosesRegister'])->name('register.store');
 Route::post('/login', [AuthController::class, 'proseslogin'])->name('login.store');
+// manggil fungsi pemerikas login
